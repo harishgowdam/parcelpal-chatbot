@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-mode="offline">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ParcelPal · Support chat</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#18243c;--slate:#5b6981;--accent:#3156da;--line:#dfe5ef;--white:#fff;--soft:#eef3ff}
+body{margin:0;color:var(--ink);background:#f4f6fa;font:15px/1.55 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;background:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}
+button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #5678ed;outline-offset:3px}
+button:not(:disabled):hover{color:var(--accent)}h1,h2,h3,p{margin:0}button,svg{flex-shrink:0}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.symbols{position:absolute;width:0;height:0;overflow:hidden}
+.wrap{width:min(1100px,93%);margin-inline:auto}
+nav{background:white;border-bottom:1px solid var(--line)}
+.bar,.head,.line,.brand,.mode,.title,.by,.choices,.compose,.order,.traceTitle,.liveHint{display:flex;align-items:center}
+.bar,.head,.line,.order,.traceTitle{justify-content:space-between}
+.bar{min-height:80px;gap:16px}
+.brand{gap:10px;font-size:24px;font-weight:800;letter-spacing:-1.25px}
+.brand svg{height:38px;width:38px}
+.mode{background:#f1f3f8;color:#52607a;font-size:12px;font-weight:600;border-radius:20px;padding:5px 12px;gap:7px;letter-spacing:0}
+.mode:before{content:"";height:7px;width:7px;border-radius:50%;background:#74819a}
+[data-mode="aws"] .mode{background:#e1f7ee;color:#0a6749}
+[data-mode="aws"] .mode:before{background:#159e6c}
+.bar .mode{margin-right:auto}.quiet{color:#475572;font-weight:600;font-size:14px;padding:8px 2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:24px;margin-block:clamp(20px,4.4vh,52px)}
+.card{border:1px solid var(--line);background:white;border-radius:21px;box-shadow:0 4px 12px rgba(37,48,81,.035)}
+.chat{display:flex;flex-direction:column;overflow:hidden;min-width:0;min-height:604px;height:clamp(604px,calc(100dvh - 162px),802px)}
+.head{gap:12px;padding:20px 26px;border-bottom:1px solid #ebeff5}
+.title{gap:12px}.title h1{font-size:18px;letter-spacing:-.55px;font-weight:700}
+.avatar{width:42px;height:42px;display:grid;place-items:center;background:var(--accent);border-radius:14px;flex-shrink:0;color:#fff}
+.avatar svg{width:29px;height:29px}
+.feed{padding:28px;overflow:auto;flex:1;min-height:0;scrollbar-width:thin;overscroll-behavior:contain}
+.row{display:flex;margin:0 0 20px;align-items:flex-start;gap:10px;overflow-wrap:anywhere;min-width:0}
+.row.me{justify-content:flex-end}
+.row .avatar{height:32px;width:32px;border-radius:11px;margin-top:2px}
+.row .avatar svg{width:23px;height:23px}
+.by{font-size:13px;font-weight:650;gap:9px;margin-bottom:7px}.by time{font-size:11px;color:#738098;font-weight:400}
+.content{max-width:min(83%,490px);min-width:0}
+.bubble{padding:13px 17px;border-radius:4px 17px 17px;background:#f0f3f9;white-space:pre-wrap;line-height:1.56}
+.me .bubble{background:var(--accent);color:white;border-radius:17px 4px 17px 17px}
+.error .bubble{background:#fff1e6;color:#80400f}
+.intro{margin:0 0 23px 0;padding-top:3px}
+.intro h2{font-size:clamp(25px,2.3vw,33px);line-height:1.24;letter-spacing:-1.23px;margin-bottom:8px}
+.intro p{color:#4e5f7c;max-width:430px;font-size:16px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-width:375px;margin-top:21px;margin-bottom:2px}
+.choices .chip{justify-content:flex-start}.chip{background:white;border:1px solid #d9e1f1;box-shadow:0 1px 2px #18365006;border-radius:13px;padding:11px 15px;font-size:14px;font-weight:550;gap:9px}
+.chip svg{color:var(--accent)}
+.chip:hover:not(:disabled),.order:hover:not(:disabled){background:#f2f6ff;border-color:#b5c6f4}
+.suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-left:42px;margin-top:-7px}
+.suggestions .chip{padding:7px 13px;border-radius:30px;color:#2649c4;background:#f5f8ff}
+.composer{padding:0 25px 19px;background:white}
+.compose{border:1.5px solid #ccd5e5;box-shadow:0 2px 6px #20316308;border-radius:17px;background:#fff;gap:9px;padding:8px 8px 8px 17px}
+.compose:focus-within{border-color:#6786eb;box-shadow:0 0 0 3px #335cef17}
+.compose input{min-width:0;flex:1;border:0;padding:7px 0;outline:0;background:transparent}
+.compose input::placeholder{color:#71809b}
+.send{background:var(--accent);width:41px;height:41px;border-radius:12px;color:white}
+.send svg{width:22px;height:22px;stroke-width:2}
+.send:hover:not(:disabled){color:white;background:#2140be}
+.notice{margin-top:11px;text-align:center;color:var(--slate);font-size:12px}
+aside{display:flex;flex-direction:column;gap:18px}
+.samples{overflow:hidden}
+.art{background:#e5ecff;height:112px;position:relative;overflow:hidden}
+.art svg{width:100%;height:100%;display:block;stroke:none}
+.samples h2,.trace h2{font-size:17px;letter-spacing:-.5px;font-weight:700}
+.sampleBody{padding:19px 22px 11px}
+.sampleBody p{font-size:13px;color:var(--slate);margin:3px 0 9px}
+.order{font-size:14px;font-weight:600;width:100%;letter-spacing:.1px;padding:10px 6px;border-radius:9px;gap:10px}
+.order+.order{border-top:1px solid #edf0f6}.order svg:first-child{color:#5771c0}.order svg:last-child{margin-left:auto;color:#637390;width:16px}
+.trace{padding:20px 22px 19px;background:#192943;color:white;border:1px solid #192943}
+.traceTitle{margin-bottom:12px}.traceTitle svg{color:#a6baff;width:22px;height:22px}
+.line{font-size:13px;gap:5px;padding:6px 0;color:#c4cfe4;flex-wrap:wrap}
+code{font:13px/1.45 Consolas,monospace;color:#b7d9ff;overflow-wrap:anywhere}
+.explain{margin-top:11px;border-top:1px solid #ffffff24;padding-top:13px;font-size:13px;line-height:1.55;color:#d2dcef}
+dialog{border:1px solid var(--line);border-radius:20px;padding:26px;max-width:min(92vw,480px);color:var(--ink);box-shadow:0 15px 110px #11225b38}
+dialog::backdrop{background:#111e3f70}
+dialog h2{font-size:21px;letter-spacing:-.8px}
+dialog p,dialog ol{font-size:14px;line-height:1.62;color:#455572}
+dialog ol{padding-left:22px}dialog li{margin:12px 0}dialog p{margin-top:16px}dialog strong{color:#24365c}
+dialog .dismiss{padding:7px;background:#f0f3f8;border-radius:10px}.hidden{display:none}
+#busy{color:#4f6084;font-size:13px;margin:0 0 12px}
+@media(max-width:880px){
+main{grid-template-columns:minmax(0,1fr) 274px;gap:16px}.sampleBody,.trace{padding-inline:16px}
+.feed,.head{padding:20px}.composer{padding:0 18px 16px}.chip{padding:10px 12px}
+}
+@media(max-width:730px){
+.wrap{width:calc(100% - 26px)}.bar{min-height:65px;gap:10px}.brand{font-size:20px;gap:7px}.brand svg{height:32px;width:32px}
+.mode{font-size:11px;padding:4px 9px}.quiet{font-size:13px;gap:6px}
+main{display:flex;flex-direction:column;margin-block:14px 28px}
+.chat{height:clamp(480px,calc(100dvh - 112px),665px);min-height:480px}
+.card{border-radius:17px}.title h1{font-size:16px}.title{gap:9px}.head{padding:14px 16px}
+.avatar{height:35px;width:35px;border-radius:12px}.feed{padding:20px 16px 16px}
+.intro p{font-size:15px}.chip{font-size:13px;padding:9px 11px;gap:6px}
+.choices{gap:8px;margin-top:18px}.composer{padding:0 13px 12px}.compose input{font-size:16px}
+.notice{font-size:11px;margin-top:9px}.content{max-width:87%}.bubble{font-size:14px;padding:11px 14px}
+aside{display:grid;grid-template-columns:1fr 1fr;gap:14px}.art{display:none}.samples,.trace{height:auto}
+}
+@media(max-width:535px){aside{display:flex;gap:15px}.trace{order:-1}.bar .quiet span{display:none}.bar .quiet{padding:9px}.bar .quiet svg{width:21px;height:21px}.art{display:block}}
+@media(max-width:365px){.head .quiet svg{display:none}.chip{padding:8px;font-size:12px}.choices .chip{padding-inline:6px;gap:4px}.choices .chip svg{width:15px}.feed{padding:15px 13px}.head{padding:12px}.composer{padding-inline:9px}.mode{padding-inline:7px}.bar{gap:6px}}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 40 40"><path stroke="none" fill="#3156da" d="M2 12Q2 9 5 8L18 2Q20 1 22 2L35 8Q38 9 38 12V28Q38 31 35 32L22 38Q20 39 18 38L5 32Q2 31 2 28Z"/><path stroke="white" stroke-width="2.2" d="M6 12L20 19L34 12M20 19V34"/><path fill="#ffca61" stroke="none" d="M9 6L14 3.8L32 12.3V20L27 22.5V14.7Z"/></symbol>
+<symbol id="bot" viewBox="0 0 30 30"><rect x="3.5" y="8.5" width="23" height="17" rx="6" fill="#fff" stroke="none"/><path d="M15 6V8" stroke="white" stroke-width="2"/><circle cx="15" cy="4.5" r="2.1" stroke="none" fill="#ffcf66"/><path stroke="#264ccd" stroke-width="2.5" d="M10.5 14V16M19.5 14V16"/><path stroke="#264ccd" stroke-width="1.6" d="M12 20Q15 22 18 20"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 7L12 2.2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M7.7 4.6L16.6 9.4V13"/></symbol>
+<symbol id="truck" viewBox="0 0 24 24"><path d="M2 17V5H15V17H9M15 9H19L22 13V17H21M15 17H17M2 17H5"/><circle cx="7" cy="17.5" r="2.2"/><circle cx="19" cy="17.5" r="2.2"/></symbol>
+<symbol id="return" viewBox="0 0 24 24"><path d="M8 4L3 9L8 14M3 9H15A5.5 5.5 0 1 1 15 20H10"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7V12L16 14"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 5.5 17M4 4V10H10"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 11V16M12 7.4V7.6" stroke-width="2.1"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4M5 11L12 4L19 11"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M7 7L2 12L7 17M17 7L22 12L17 17M14 4L10 20"/></symbol>
+</svg>
+<nav><div class="wrap bar">
+<div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>ParcelPal</div>
+<div id="mode" class="mode">Offline demo</div>
+<button id="help" class="quiet" aria-label="How it works"><svg aria-hidden="true"><use href="#info"/></svg><span>How it works</span></button>
+</div></nav>
+<main class="wrap">
+<section class="card chat" aria-labelledby="heading">
+<header class="head"><div class="title"><span class="avatar"><svg aria-hidden="true"><use href="#bot"/></svg></span><h1 id="heading">Support chat</h1></div>
+<button class="quiet" id="reset"><svg aria-hidden="true"><use href="#restart"/></svg>New chat</button></header>
+<div class="feed" id="feed" role="log" aria-label="Chat messages" aria-live="polite">
+<section id="intro" class="intro"><h2>Hi, I’m ParcelPal.</h2><p>I can track a parcel, check delivery times or explain how returns work.</p>
+<div class="choices">
+<button class="chip" data-ask="Track my order"><svg aria-hidden="true"><use href="#box"/></svg>Track my order</button>
+<button class="chip" data-ask="How long does delivery take?"><svg aria-hidden="true"><use href="#truck"/></svg>Delivery times</button>
+<button class="chip" data-ask="What is your return policy?"><svg aria-hidden="true"><use href="#return"/></svg>Return policy</button>
+<button class="chip" data-ask="What are your support hours?"><svg aria-hidden="true"><use href="#clock"/></svg>Support hours</button>
+</div></section>
+<div id="messages"></div><p hidden id="busy">Checking…</p><div class="suggestions" id="suggestions"></div>
+</div>
+<div class="composer">
+<form class="compose" id="form"><input id="message" placeholder="Ask about your order…" aria-label="Message ParcelPal" autocomplete="off" maxlength="500" required><button id="send" class="send" aria-label="Send message" disabled><svg aria-hidden="true"><use href="#up"/></svg></button></form>
+<p id="notice" class="notice">Fictional orders only. Messages stay in this tab.</p></div>
+</section>
+<aside aria-label="Demo tools">
+<section class="card samples">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 326 112" preserveAspectRatio="xMidYMid slice">
+<path d="M0 91Q67 74 125 93T260 89T340 80V112H0Z" fill="#cedbff"/>
+<path d="M-10 48Q31 17 57 42T93 52C123 36 79 18 75 38S102 72 123 61M233 59Q258 45 277 58T337 49" stroke="#7799ef" stroke-width="1.7" stroke-dasharray="4 6"/>
+<path d="M258 19a14 14 0 0 1 14 14c0 9-14 23-14 23s-14-14-14-23a14 14 0 0 1 14-14" fill="#4267df"/><circle cx="258" cy="33" r="5.5" fill="#fff"/>
+<path d="M48 94V67M38 83Q28 60 40 63Q49 68 48 82Q55 62 61 70Q69 77 48 88" stroke="#809eec" fill="#95aff6" stroke-width="2"/>
+<ellipse cx="163" cy="94" rx="79" ry="5" fill="#a3baf2"/>
+<rect x="102" y="29" width="85" height="57" rx="7" fill="#3558db"/>
+<path d="M187 45H206Q212 45 215 50L229 68V85H187Z" fill="#5077f2"/>
+<path d="M194 51H206Q208 51 210 54L219 66H194Z" fill="#f0f6ff"/>
+<rect x="98" y="79" height="9" width="135" rx="3" fill="#213f9b"/>
+<path stroke="#7195f8" stroke-width="3" d="M91 50H109M76 59H101M89 68H113"/>
+<circle cx="124" cy="85" r="10.5" fill="#1e2e55"/><circle cx="124" cy="85" r="4.5" fill="#edf4ff"/>
+<circle cx="207" cy="85" r="10.5" fill="#1e2e55"/><circle cx="207" cy="85" r="4.5" fill="#edf4ff"/>
+<path fill="#ffcd68" d="M132 48L147 41L162 48V64L147 72L132 64Z"/><path fill="#ffac42" d="M132 48L147 56L162 48V64L147 72L132 64Z"/><path d="M132 48L147 56L162 48M147 56V71M140 45L154 52V58" stroke="#fff4d3" stroke-width="2"/><rect x="223" y="71" width="7" height="5" rx="2" fill="#ffcf71"/>
+</svg></div>
+<div class="sampleBody"><h2>Sample orders</h2><p>Choose a number to track it.</p>
+<div id="orders"></div></div>
+</section>
+<section class="card trace" aria-live="polite"><div class="traceTitle"><h2>Behind the chat</h2><svg aria-hidden="true"><use href="#code"/></svg></div>
+<div class="line"><span>Intent</span><code id="intent">—</code></div>
+<div class="line"><span>OrderNumber</span><code id="slot">—</code></div>
+<div class="line"><span>Action</span><code id="action">—</code></div>
+<p class="explain" id="explain"></p>
+</section>
+</aside>
+</main>
+<dialog id="details" aria-labelledby="how">
+<div class="traceTitle"><h2 id="how">How it works</h2><button class="dismiss" aria-label="Close" id="dismiss"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+<p id="method"></p>
+<ol>
+<li><strong>Intent.</strong> “Track my order” tells Amazon Lex V2 that the customer wants to track a parcel.</li>
+<li><strong>Slot.</strong> Lex asks for a missing detail called <strong>OrderNumber</strong>. Try replying with <strong>1001</strong>.</li>
+<li><strong>Fulfillment.</strong> AWS Lambda looks up the sample order and sends a text response back through Lex.</li>
+</ol>
+<p>Try “Track order 1002” to give both the intent and the order number in one message. See the result under <strong>Behind the chat</strong>.</p>
+</dialog>
+<script>
+'use strict';
+const lambda = (() => {
+const module = {exports:{}};
+/*@@HANDLER@@*/
+return module.exports;
+})();
+/*@@SIMULATOR@@*/
+const $ = id => document.getElementById(id);
+const live = document.documentElement.dataset.mode === 'aws';
+const sampleNumbers = ['1001','1002','1003'];
+let waiting = false, sending = false, sessionId;
+function showDetails(result) {
+  $('intent').textContent = result?.name || '—';
+  $('slot').textContent = result?.number || '—';
+  $('action').textContent = result?.action || '—';
+  const explain = !result ? (live ? 'Send a message to see how Amazon Lex V2 handles it.' : 'Send a message to see a simulation of how Lex handles it.')
+    : result.action === 'ElicitSlot' ? 'The order number is missing. A follow-up question collects this slot.'
+    : result.name === 'FallbackIntent' ? 'No supported intent matched. The fallback reply suggests what to try.'
+    : result.state === 'Failed' ? 'The order lookup failed. Start another lookup with a sample number.'
+    : result.action === 'Close' ? (live ? 'Lambda returned a reply. You can ask another question.' : 'The Lambda code ran locally. You can ask another question.')
+    : 'These values come from the latest conversation turn.';
+  $('explain').textContent = explain;
+}
+function resetChat() {
+  waiting = false;
+  sessionId = live ? crypto.randomUUID() : null;
+  $('messages').replaceChildren(); $('suggestions').replaceChildren();
+  $('intro').hidden = false; $('feed').scrollTop = 0;
+  $('message').value = ''; showDetails(); setBusy(false);
+}
+function setBusy(on) {
+  sending = on;
+  $('busy').hidden = !on; $('reset').disabled = on;
+  document.querySelectorAll('[data-ask]').forEach(button => button.disabled = on);
+  $('send').disabled = on || !$('message').value.trim();
+}
+function appendMessage(text, role) {
+  const row = document.createElement('div');
+  row.className = 'row ' + role;
+  const content = document.createElement('div');
+  content.className = 'content';
+  if (role !== 'me') {
+    row.append(document.querySelector('.head .avatar').cloneNode(true));
+    const by = document.createElement('div'); by.className = 'by';
+    by.textContent = role === 'error' ? 'Connection issue' : 'ParcelPal';
+    const stamp = document.createElement('time');
+    stamp.textContent = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    by.append(stamp); content.append(by);
+  }
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble'; bubble.textContent = text;
+  content.append(bubble); row.append(content); $('messages').append(row);
+}
+function suggest(options) {
+  $('suggestions').replaceChildren();
+  options.forEach(([label, question]) => {
+    const btn = document.createElement('button'); btn.className = 'chip';
+    btn.textContent = label; btn.dataset.ask = question; $('suggestions').append(btn);
+  });
+}
+async function callLex(text) {
+  const response = await fetch('/chat', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ text, sessionId })
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'The local server could not answer.');
+  return result;
+}
+async function send(text) {
+  text = text.trim();
+  if (sending || !text) return;
+  $('intro').hidden = true; $('message').value = ''; suggest([]);
+  appendMessage(text,'me'); setBusy(true);
+  $('feed').scrollTop = $('feed').scrollHeight;
+  try {
+    const result = live ? await callLex(text) : await simulate(text,waiting,lambda);
+    waiting = result.action === 'ElicitSlot';
+    showDetails(result); appendMessage(result.text,'bot');
+    suggest(waiting ? sampleNumbers.map(number => [number,number]) :
+      [['Track an order','Track my order'],['Returns','What is your return policy?'],['Support hours','What are your support hours?']]);
+  } catch(error) {
+    appendMessage(error instanceof TypeError ? 'Check that your local server is running and try again.' : error.message,'error');
+    suggest([['Try again',text]]);
+  } finally {
+    setBusy(false); $('feed').scrollTop = $('feed').scrollHeight;
+    if (matchMedia('(pointer:fine)').matches) $('message').focus({preventScroll:true});
+  }
+}
+for (const number of sampleNumbers) {
+  const button = document.createElement('button');
+  button.className = 'order'; button.dataset.ask = 'Track order ' + number;
+  button.innerHTML = '<svg aria-hidden="true"><use href="#box"/></svg>Order #' + number + '<svg aria-hidden="true"><use href="#arrow"/></svg>';
+  $('orders').append(button);
+}
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-ask]');
+  if (btn) {
+    if (btn.classList.contains('order') && matchMedia('(max-width:730px)').matches) {
+      document.querySelector('.chat').scrollIntoView({block:'center'});
+    }
+    send(btn.dataset.ask);
+  }
+});
+$('reset').onclick = resetChat;
+$('help').onclick = () => $('details').showModal();
+$('dismiss').onclick = () => $('details').close();
+$('form').onsubmit = e => { e.preventDefault(); send($('message').value); };
+$('message').oninput = () => { $('send').disabled = sending || !$('message').value.trim(); };
+$('method').textContent = live
+  ? 'This page sends messages to your Amazon Lex test alias through the local Node.js server. AWS charges may apply.'
+  : 'This offline demo uses simple keyword rules to simulate Lex and runs the same fulfillment code as the AWS project. No AWS account is needed.';
+if (live) {
+  $('mode').textContent = 'AWS test mode';
+  $('notice').textContent = 'Sent to AWS Lex. Use fictional data only. Charges may apply.';
+}
+resetChat();
+</script>
+</body>
+</html>

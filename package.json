@@ -1,0 +1,16 @@
+{
+  "name": "parcelpal-lex-lambda",
+  "description": "Learn Amazon Lex V2 and AWS Lambda by tracking three fictional deliveries.",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test tests/*.test.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-lex-runtime-v2": "3.1197.0"
+  }
+}
